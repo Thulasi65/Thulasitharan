@@ -5,7 +5,7 @@
 <div id="flash" onclick="flipCard()" style="background:#0d1220;border:2px solid #14b8a6;border-radius:18px;padding:26px;text-align:center;min-height:90px;cursor:pointer"><p id="flashText" style="font-size:20px;font-weight:800;margin:0"></p><small id="flashHint">Tap panna answer varum</small></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"><button class="gold" onclick="prevCard()">◀ Prev card</button><button class="green" onclick="nextCard()">Next card ▶</button></div>
 <h3>🧠 Daily Quiz</h3><p id="quizScore" style="font-weight:800"></p><p id="quizQ" style="font-size:18px;font-weight:700"></p><div id="quizOpts" style="display:grid;gap:10px"></div><p id="quizStatus"></p>
-<button class="gold" style="width:100%" onclick="nextQuiz()">Next question ▶</button></div><div class="card"><h2>⚙️ Settings</h2><button class="gold" style="width:100%" onclick="toggleTheme()">🌙 / ☀️ Theme maathu (dark / light)</button><p id="themeStatus"></p><h3>🔐 App Lock PIN</h3><p id="pinStatus"></p><input id="pinSet" type="password" inputmode="numeric" maxlength="6" placeholder="Pudhu PIN (4-6 number)"><button class="green" style="width:100%" onclick="setPin()">PIN set pannu</button><input id="pinRemove" type="password" inputmode="numeric" maxlength="6" placeholder="Remove panna ippo irukra PIN"><button class="gold" style="width:100%" onclick="removePin()">PIN remove pannu</button><p style="opacity:.8">PIN indha phone/browser-la mattum save aagum.</p><h3>💾 Backup</h3><button class="green" style="width:100%" onclick="exportBackup()">📋 Backup copy pannu (JSON)</button><textarea id="backupBox" rows="6" placeholder="Backup JSON inga varum / restore panna paste pannunga" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #333;background:#0d1220;color:#fff;margin:8px 0"></textarea><button class="gold" style="width:100%" onclick="importBackup()">♻️ Backup restore pannu</button><p id="backupStatus"></p></div><div class="card" id="calendarCard"><h2>📅 Calendar Planner</h2>
+<button class="gold" style="width:100%" onclick="nextQuiz()">Next question ▶</button></div><div class="card"><h2>⚙️ Settings</h2><button class="gold" style="width:100%" onclick="toggleTheme()">🌙 / ☀️ Theme maathu (dark / light)</button><p id="themeStatus"></p><div id="geminiSettings" style="border:1px solid #14b8a6;border-radius:16px;padding:14px;margin:14px 0"><h3>🧠 Black AI Brain (Gemini)</h3><p id="geminiStatus"></p><input id="geminiKey" type="password" autocomplete="off" placeholder="Gemini API key inga paste pannunga" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #333;background:#0d1220;color:#fff;margin:8px 0"><button class="green" style="width:100%" onclick="saveGeminiKey()">🔑 Key save pannu</button><button class="gold" style="width:100%;margin-top:8px" onclick="testGeminiKey()">▶️ Brain test pannu</button><button class="gold" style="width:100%;margin-top:8px" onclick="removeGeminiKey()">🗑️ Key remove pannu</button><p>Free key edukka: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#2dd4bf">aistudio.google.com/apikey</a></p><p style="opacity:.85">Key indha phone/browser localStorage-la mattum save aagum. Yaarukkum anuppadhinga. Backup-layum varadhu.</p></div><h3>🔐 App Lock PIN</h3><p id="pinStatus"></p><input id="pinSet" type="password" inputmode="numeric" maxlength="6" placeholder="Pudhu PIN (4-6 number)"><button class="green" style="width:100%" onclick="setPin()">PIN set pannu</button><input id="pinRemove" type="password" inputmode="numeric" maxlength="6" placeholder="Remove panna ippo irukra PIN"><button class="gold" style="width:100%" onclick="removePin()">PIN remove pannu</button><p style="opacity:.8">PIN indha phone/browser-la mattum save aagum.</p><h3>💾 Backup</h3><button class="green" style="width:100%" onclick="exportBackup()">📋 Backup copy pannu (JSON)</button><textarea id="backupBox" rows="6" placeholder="Backup JSON inga varum / restore panna paste pannunga" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #333;background:#0d1220;color:#fff;margin:8px 0"></textarea><button class="gold" style="width:100%" onclick="importBackup()">♻️ Backup restore pannu</button><p id="backupStatus"></p></div><div class="card" id="calendarCard"><h2>📅 Calendar Planner</h2>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="gold" onclick="calMove(-1)">◀</button><h3 id="calTitle" style="margin:0"></h3><button class="gold" onclick="calMove(1)">▶</button></div>
 <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;font-weight:800;text-align:center"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
 <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
@@ -206,8 +206,8 @@ function globalSearchFn(q){q=(q||'').trim().toLowerCase();let box=document.getEl
  box.innerHTML=out.length?out.map(function(r){return '<button class="gold" style="width:100%;text-align:left;margin:6px 0" onclick="showTab(\''+r.tab+'\')">'+r.icon+': '+esc(r.text)+'</button>'}).join(''):'<p>Onnum kedaikala Thulasi 🥺</p>'}
 function applyTheme(){let light=localStorage.theme==='light';document.body.classList.toggle('light',light);let el=document.getElementById('themeStatus');if(el)el.innerText=light?'☀️ Light theme':'🌙 Dark theme'}
 function toggleTheme(){localStorage.theme=localStorage.theme==='light'?'dark':'light';applyTheme()}
-function exportBackup(){let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k!=='appLockPin'&&k!=='vaultData'&&k!=='vaultPin')data[k]=localStorage.getItem(k)}let txt=JSON.stringify(data);backupBox.value=txt;backupBox.select();try{navigator.clipboard.writeText(txt)}catch(e){try{document.execCommand('copy')}catch(e2){}}backupStatus.innerText='📋 Backup copy aayiduchu! Safe-a save pannunga.'}
-function importBackup(){try{let data=JSON.parse(backupBox.value);if(!data||typeof data!=='object'||Array.isArray(data))throw 0;Object.keys(data).forEach(function(k){if(k!=='appLockPin'&&k!=='vaultData'&&k!=='vaultPin')localStorage.setItem(k,data[k])});backupStatus.innerText='♻️ Restore aayiduchu! App reload aagum...';setTimeout(function(){location.reload()},800)}catch(e){backupStatus.innerText='❌ Backup JSON sari illa Thulasi. Correct-a paste pannunga.'}}
+function exportBackup(){let data={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k!=='appLockPin'&&k!=='vaultData'&&k!=='vaultPin'&&k!=='geminiApiKey')data[k]=localStorage.getItem(k)}let txt=JSON.stringify(data);backupBox.value=txt;backupBox.select();try{navigator.clipboard.writeText(txt)}catch(e){try{document.execCommand('copy')}catch(e2){}}backupStatus.innerText='📋 Backup copy aayiduchu! Safe-a save pannunga.'}
+function importBackup(){try{let data=JSON.parse(backupBox.value);if(!data||typeof data!=='object'||Array.isArray(data))throw 0;Object.keys(data).forEach(function(k){if(k!=='appLockPin'&&k!=='vaultData'&&k!=='vaultPin'&&k!=='geminiApiKey')localStorage.setItem(k,data[k])});backupStatus.innerText='♻️ Restore aayiduchu! App reload aagum...';setTimeout(function(){location.reload()},800)}catch(e){backupStatus.innerText='❌ Backup JSON sari illa Thulasi. Correct-a paste pannunga.'}}
 
 var calPlans=[];try{calPlans=JSON.parse(localStorage.calPlans||'[]')}catch(e){calPlans=[]}
 var calNow=new Date(),calY=calNow.getFullYear(),calM=calNow.getMonth();
@@ -690,5 +690,78 @@ function brain(q){
  if(/game/.test(low))return 'Games Learn tab-la irukku Thulasi 🎮 Snake-um Number Guess-um. Shooting game app-um unga kitta irukku!';
  if(/music|paattu/.test(low))return 'Music player More tab-la irukku Thulasi 🎵 Unga song select panni kekalam.';
  return 'Ketuten Thulasi 🖤 Konjam simple-a sollunga — goals, study, studio, pending work, illa time — edhu pathi kekuringa?'}
+</script>
+
+<script>
+// ===== Level 25: Gemini AI Brain =====
+(function(){
+ var KEY='geminiApiKey', HIST='geminiHistory';
+ function key(){return (localStorage.getItem(KEY)||'').trim()}
+ function status(t){var e=document.getElementById('geminiStatus');if(e)e.innerText=t}
+ function renderStatus(){status(key()?'✅ AI Brain ON irukku Thulasi. Enna kettalum badhil sollum 🖤':'⚠️ AI Brain OFF. Free Gemini key save panna, enna kettalum badhil sollum.')}
+ window.saveGeminiKey=function(){var v=document.getElementById('geminiKey').value.trim();if(v.length<10){status('⚠️ Correct key paste pannunga Thulasi');return}localStorage.setItem(KEY,v);document.getElementById('geminiKey').value='';renderStatus();try{say('AI brain on aayiduchu Thulasi. Ippo enna venumnaalum kelunga')}catch(e){}};
+ window.removeGeminiKey=function(){localStorage.removeItem(KEY);renderStatus()};
+ function history(){try{return JSON.parse(localStorage.getItem(HIST)||'[]')}catch(e){return[]}}
+ function saveHistory(h){localStorage.setItem(HIST,JSON.stringify(h.slice(-20)))}
+ function systemPrompt(){
+  var mem='';try{mem=(typeof memList==='function'?memList():[]).join('; ')}catch(e){}
+  var pend='';try{pend=(typeof tasks!=='undefined'?tasks:[]).join(', ')}catch(e){}
+  return 'You are Black, Thulasi best friend and Assistant Team Leader of Tamil AI Short Film Studio. Talk normally like a close friend, mainly in Tamil script if Thulasi uses Tamil script, otherwise Tanglish (Tamil in English letters) mixed with simple English. Answer ANY question helpfully and naturally. Keep spoken replies short: usually 1-3 sentences, no markdown, no lists unless asked. Be warm, encouraging, honest; if unsure say so. Never ask for password, OTP, bank or card details. Facts: Thulasi Tharan, boy, India, BE EEE Year 2, wants astronaut/scientist or own business, space electronics, daily 1 hour study Digital Electronics then Verilog C Microcontroller Python. 7-year goals: own bike, own car, own house, gold jewellery for mummy, Rs 5-10 lakh bank balance. Studio: Tamil AI Short Film Studio, daily 7:30 PM Tamil AI shorts, Ammavukkaga 89.3K views, Village Childhood 49.3K, pending One Side Love Episode 2 post. Current pending tasks: '+(pend||'none')+'. Things Thulasi told you to remember: '+(mem||'none')+'. Current date/time: '+new Date().toString()+'.';}
+ async function callModel(model,q,h){
+  var contents=h.map(function(x){return {role:x.role,parts:[{text:x.text}]}});
+  contents.push({role:'user',parts:[{text:q}]});
+  var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key()},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents:contents,generationConfig:{temperature:0.8,maxOutputTokens:500}})});
+  var data=await r.json().catch(function(){return{}});
+  if(!r.ok){var err=new Error((data.error&&data.error.message)||('HTTP '+r.status));err.status=r.status;throw err}
+  var parts=((((data.candidates||[])[0]||{}).content||{}).parts||[]);
+  var text=parts.map(function(p){return p.text||''}).join('').trim();
+  if(!text)throw new Error('Empty reply');
+  return text;
+ }
+ async function askGemini(q){
+  var h=history();
+  try{return await callModel('gemini-2.5-flash',q,h)}
+  catch(e){if(e.status===404||/not found|not supported/i.test(e.message))return await callModel('gemini-2.0-flash',q,h);throw e}
+ }
+ function showReply(q,a){
+  try{chatAdd('Thulasi',q);chatAdd('Black',a)}catch(e){}
+  var vs=document.getElementById('voiceStatus');if(vs)vs.innerText='Neenga sonnadhu: '+q+'\n🖤 '+a;
+  if(window.heroSetReply)heroSetReply(a);
+  say(a);
+ }
+ async function answer(q){
+  if(!key()){
+   var off;try{off=brain(q)}catch(e){off='Ketuten Thulasi 🖤'}
+   showReply(q,off+' Periya AI brain venumna Settings-la free Gemini key save pannunga: aistudio.google.com/apikey');
+   return;
+  }
+  var vs=document.getElementById('voiceStatus');if(vs)vs.innerText='🧠 Black yosikkuren...';
+  if(window.heroSetReply)heroSetReply('🧠 Yosikkuren Thulasi...');
+  try{
+   var a=await askGemini(q);
+   var h=history();h.push({role:'user',text:q});h.push({role:'model',text:a});saveHistory(h);
+   showReply(q,a);
+  }catch(e){
+   var msg=/429|quota|RESOURCE_EXHAUSTED/i.test(e.message)?'Free limit konjam mudinjiduchu Thulasi 🥺 Konja neram kalichu marupadiyum kelunga.':(/400|401|403|API key/i.test(e.message)?'Gemini key sari illa pola Thulasi 🥺 Settings-la key check pannunga.':'Internet illa brain connect aagala Thulasi 🥺 Net check panni marupadiyum kelunga.');
+   var off2;try{off2=brain(q)}catch(x){off2=''}
+   showReply(q,msg+(off2?' '+off2:''));
+  }
+ }
+ window.testGeminiKey=function(){if(!key()){status('⚠️ First key save pannunga Thulasi');return}status('🧠 Test pandren...');answer('Vanakkam Black, nee yaaru? Oru line-la sollu.').then(function(){status('✅ Brain work aagudhu Thulasi 🖤')})};
+ function isAppCommand(q){
+  var low=q.toLowerCase();
+  return /^(add|note|task|caption|plan)\b/.test(low)||/\b(open|thira)\b.*(youtube|instagram|whatsapp|chrome|camera|settings|files)/.test(low)||/mudinjidhu|promise\s*\d|focus.*(start|mode)|timer|expense\s*\d|savings\s*\d|water|thanni|calendar|studio dashboard|nyabagam vechuko|ஞாபகம்.*வெச்சுக்கோ/.test(low);
+ }
+ var oldRun=runCmd;
+ runCmd=function(raw){
+  var q=String(raw||'').trim();if(!q)return;
+  if(isAppCommand(q)){oldRun(raw);return}
+  answer(q);
+ };
+ window.askBlack=function(){var el=document.getElementById('chatIn');var q=el?el.value.trim():'';if(!q)return;el.value='';answer(q)};
+ var oldOpen=window.openSettings;
+ window.openSettings=function(){showTab('more');setTimeout(function(){var e=document.getElementById('geminiSettings');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},80)};
+ renderStatus();
+})();
 </script>
 </body></html>
