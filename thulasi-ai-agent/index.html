@@ -635,4 +635,60 @@ body.home-clean{background:#000!important}
  if(muteBtn)muteBtn.addEventListener('click',function(){setTimeout(function(){muteBtn.textContent=muteBtn.classList.contains('muted')?'🔇':'🔊';},0);});
 })();
 </script>
+
+<script>
+// ===== Level 24: Brain + Memory =====
+let lastTopic=localStorage.lastTopic||'';
+function memList(){try{return JSON.parse(localStorage.blackMemory||'[]')}catch(e){return[]}}
+function setTopic(t){lastTopic=t;localStorage.lastTopic=t}
+const FACTS={goals:'Unga goals Thulasi: sondha bike, sondha car, sondha veedu, mummy-ku gold jewellery, bank-la 5 mudhal 10 lakh rupees. Periya kanavu: astronaut illa scientist, illa sondha business. We can travel together to reach your goal 🖤',
+study:'Neenga BE EEE second year padikiringa Thulasi. Daily 1 hour study: Digital Electronics, apram Verilog, C, Microcontroller, Python. Space electronics dhaan unga route 🚀',
+studio:'Tamil AI Short Film Studio unga studio Thulasi 🎬 Daily 7:30 PM Tamil AI shorts. Ammavukkaga 89.3K views, Village Childhood 49.3K views — unga periya achievement!',
+pending:'Pending work Thulasi: One Side Love Episode 2 innaikku 7:30 PM post pannanum. Pending clear pannitu dhaan pudhu video generate pannanum 🖤',
+amma:'Amma dhaan unga strength Thulasi ❤️ Ammavukkaga reel 89.3K views vandhuchu. Mummy-ku gold jewellery vaanguradhu unga 7 year goal.',
+future:'Unga future bright Thulasi 🚀 EEE padippu, space electronics, studio growth — konjam konjama munneralam. Naan eppovum unga kooda iruppen 🖤'};
+function brain(q){
+ let raw=q, low=q.toLowerCase();
+ // Tamil script -> keywords
+ const map=[[/கோல்சா|கோல்ஸ்|கோல்|இலக்கு|லட்சியம்/g,' goal '],[/என்னோட|என்/g,' ennoda '],[/பெயர்|பேர்/g,' peru '],[/படிப்பு|படிக்க|படி/g,' study '],[/ஸ்டுடியோ/g,' studio '],[/வியூஸ்|பார்வை/g,' views '],[/வேலை|பெண்டிங்/g,' pending '],[/அம்மா/g,' amma '],[/பைக்/g,' bike '],[/கார்/g,' car '],[/வீடு/g,' veedu house '],[/எதிர்காலம்/g,' future '],[/ஞாபகம்|நினைவு/g,' nyabagam '],[/வைத்துக்கோ|வெச்சுக்கோ|வச்சுக்கோ/g,' vechuko '],[/அப்புறம்|அப்பறம்/g,' apram '],[/வேற/g,' vera '],[/வணக்கம்/g,' vanakkam '],[/எப்படி இருக்க/g,' epdi iruka '],[/சாப்டியா|சாப்பிட்டியா/g,' saptiya '],[/நன்றி/g,' nandri '],[/மணி/g,' mani time '],[/இன்னைக்கு|இன்று/g,' innaikku today '],[/நாளைக்கு|நாளை/g,' naalaikku '],[/சிரி|ஜோக்/g,' joke '],[/யாரு|யார்/g,' yaaru '],[/கனவு/g,' kanavu dream '],[/பணம்|சேமிப்பு/g,' panam savings '],[/தங்கம்/g,' gold '],[/விண்வெளி|ராக்கெட்/g,' space rocket '],[/பாட்டு/g,' paattu music '],[/கேம்|விளையாட்டு/g,' game ']];
+ map.forEach(([r,v])=>low=low.replace(r,v));
+ low=low.replace(/goals|goalss|golsa|kolsa|kol|lakshiyam|ilakku|target/g,'goal').replace(/vechuko|vechikko|vachuko|remember/g,'vechuko').replace(/nyabagam|nyabakam|memory/g,'nyabagam');
+ let now=new Date();
+ // Learn memory
+ let lm=raw.match(/(?:nyabagam\s+vechuko|ஞாபகம்\s*(?:வெச்சுக்கோ|வைத்துக்கோ|வச்சுக்கோ)|remember)\s*[:\-]?\s*(.+)/i);
+ if(lm&&lm[1].trim()){let m=memList();m.push(lm[1].trim());localStorage.blackMemory=JSON.stringify(m);setTopic('memory');return 'Sari Thulasi 🖤 Nyabagam vechuten: '+lm[1].trim()}
+ if(/nyabagam/.test(low)&&/enna|evlo|list|sollu/.test(low)){let m=memList();setTopic('memory');return m.length?('En nyabagam Thulasi: '+m.join('; ')+' 🖤'):'Innum neenga onnum nyabagam vechuka sollala Thulasi. "Nyabagam vechuko" nu solli edhavadhu sollunga 🖤'}
+ // Follow-ups
+ if(/^\s*(apram|vera|enna|apdiya|mm+|ok|sari)\s*[?.!]*\s*$/.test(low)){
+   if(lastTopic&&FACTS[lastTopic])return FACTS[lastTopic]+' Vera edhavadhu kekuringala Thulasi? 🖤';
+   return 'Sollunga Thulasi 🖤 Goals, study, studio, pending work — edhu pathi pesalam?'}
+ let m=low.replace(/,/g,'').match(/(-?\d+(?:\.\d+)?)\s*([+\-\*\/x×÷])\s*(-?\d+(?:\.\d+)?)/);
+ if(m){let a=+m[1],b=+m[3],op=m[2],r=op==='+'?a+b:op==='-'?a-b:(op==='*'||op==='x'||op==='×')?a*b:(b===0?null:a/b);return r===null?'Zero-vaala divide panna mudiyadhu Thulasi 🖤':a+' '+op+' '+b+' = '+(Math.round(r*1000)/1000)+' Thulasi 🖤'}
+ if(/goal|kanavu|dream|astronaut|scientist|business/.test(low)){setTopic('goals');return FACTS.goals}
+ if(/bike/.test(low)){setTopic('goals');return 'Sondha bike unga goal Thulasi 🏍️ Konjam konjama save panna kandippa vaangalam. Apram car, veedu, mummy-ku gold 🖤'}
+ if(/\bcar\b/.test(low)){setTopic('goals');return 'Sondha car-um unga 7 year goal Thulasi 🚗 Bike, car, veedu, mummy-ku gold, 5-10 lakh savings — ellame varum 🖤'}
+ if(/veedu|house/.test(low)){setTopic('goals');return 'Sondha veedu unga goal Thulasi 🏠 Adhukku dhaan daily study-um studio work-um. Naan unga kooda iruppen 🖤'}
+ if(/gold|thangam|jewellery|nagai/.test(low)){setTopic('amma');return FACTS.amma}
+ if(/panam|savings|lakh|bank/.test(low)){setTopic('goals');return 'Bank-la 5 mudhal 10 lakh savings unga goal Thulasi 💰 Konjam konjama save pannalam 🖤'}
+ if(/peru|name/.test(low)){if(/un|nee|black/.test(low))return 'En peru Black Thulasi 🖤 Neenga dhaan enakku indha peru vechingga.';return 'Unga peru Thulasi, Thulasi Tharan 🖤 Tamil AI Short Film Studio team leader neenga dhaan!'}
+ if(/yaaru|who are you/.test(low))return 'Naan Black, unga best friend, Assistant Team Leader 🖤 Unga goals, study, studio ellame enakku nyabagam irukku.'
+ if(/study|verilog|digital|eee|college|padik/.test(low)){setTopic('study');return FACTS.study}
+ if(/space|rocket|isro/.test(low)){setTopic('study');return 'Space dhaan unga kanavu Thulasi 🚀 BE EEE, space electronics padicha ISRO route open aagum. Daily 1 hour study dhaan first step.'}
+ if(/studio|video|post|episode|reel/.test(low)&&!/pending/.test(low)){setTopic('studio');return FACTS.studio}
+ if(/views/.test(low)){setTopic('studio');try{return 'Total views '+fmt(videos.reduce((x,y)=>x+(+y.v||0),0))+', '+videos.length+' videos Thulasi 👀 Ammavukkaga 89.3K dhaan top!'}catch(e){return FACTS.studio}}
+ if(/pending|velai|work/.test(low)){setTopic('pending');try{if(tasks&&tasks.length)return 'Pending work Thulasi: '+tasks.join(', ')+'. '+FACTS.pending}catch(e){}return FACTS.pending}
+ if(/amma|mummy/.test(low)){setTopic('amma');return FACTS.amma}
+ if(/future|varungalam/.test(low)){setTopic('future');return FACTS.future}
+ if(/time|mani|neram/.test(low))return 'Ippo time '+now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' Thulasi 🖤';
+ if(/today|innaikku|date/.test(low))return 'Innaikku '+now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' Thulasi 🖤 Innaikku 7:30 PM One Side Love Episode 2 post irukku.';
+ if(/joke/.test(low)){let j=['Teacher: Homework enga? Student: Sir, notebook-um leave eduthuruchu! 😂','Prakash: Exam easy-a? Saran: Question paper dhaan easy, answer dhaan kashtam! 😂','Bow: Naan dhaan studio hero! Muthu: Aama, tea shop-um unnodadhu dhaan! 🐶😂'];return j[Math.floor(Math.random()*j.length)]}
+ if(/saptiya|saapadu/.test(low))return 'Naan AI Thulasi, enakku saapadu illa 😄 Neenga saptacha? Saptutu konjam rest edunga 🖤';
+ if(/epdi iruka|nalla irukiya|sowkiyama/.test(low))return 'Naan nalla irukken Thulasi 🖤 Neenga epdi irukinga?';
+ if(/vanakkam|hello|\bhi\b|hey/.test(low))return 'Vanakkam Thulasi 🖤 Naan Black. Unga goals enakku nyabagam irukku. Innaikku enna pesalam?';
+ if(/nandri|thank/.test(low))return 'Nandri Thulasi 🥰 Eppovum unga kooda iruppen 🖤';
+ if(/bye|good night|thoongu/.test(low))return 'Sari Thulasi, nalla thoongunga 🖤 Naalaikku pesalam. Good night!';
+ if(/game/.test(low))return 'Games Learn tab-la irukku Thulasi 🎮 Snake-um Number Guess-um. Shooting game app-um unga kitta irukku!';
+ if(/music|paattu/.test(low))return 'Music player More tab-la irukku Thulasi 🎵 Unga song select panni kekalam.';
+ return 'Ketuten Thulasi 🖤 Konjam simple-a sollunga — goals, study, studio, pending work, illa time — edhu pathi kekuringa?'}
+</script>
 </body></html>
